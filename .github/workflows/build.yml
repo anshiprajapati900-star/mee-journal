@@ -1,4 +1,32 @@
-on
+name: Build Mee APK
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+      - name: Project files
+        run: |
+          mkdir -p www
+          cp v4_index.html www/index.html
+          cp final_assets.js www/final_assets.js
+          cat > package.json <<'EOT'
+          {"name":"mee","version":"1.0.0","private":true,"dependencies":{"@capacitor/android":"^6.0.0","@capacitor/core":"^6.0.0","@capacitor/local-notifications":"^6.0.0"},"devDependencies":{"@capacitor/cli":"^6.0.0"}}
+          EOT
+          cat > capacitor.config.json <<'EOT'
+          {"appId":"com.mee.journal","appName":"Mee","webDir":"www","server":{"androidScheme":"https"}}
+          EOT
+      - name: Install
         run: npm install
       - name: Add Android
         run: npx cap add android
@@ -13,10 +41,21 @@ on
           find android/app/src/main/res -name 'ic_launcher*.png' -exec cp final_icon.png {} \;
           python3 v4_setup.py
           npx cap sync android
-      - name: Fixed signing key
+      - name: Force same signing key
         run: |
           mkdir -p ~/.android
           cp final_signing.keystore ~/.android/debug.keystore
+          python3 - <<'PY'
+          import os
+          p = 'android/app/build.gradle'
+          s = open(p).read()
+          ks = os.environ['GITHUB_WORKSPACE'] + '/final_signing.keystore'
+          blk = "android {\n    signingConfigs {\n        debug {\n            storeFile file('" + ks + "')\n            storePassword 'android'\n            keyAlias 'androiddebugkey'\n            keyPassword 'android'\n        }\n    }\n"
+          assert 'android {' in s
+          s = s.replace('android {', blk, 1)
+          open(p, 'w').write(s)
+          print('signing patched')
+          PY
       - name: Build APK
         working-directory: android
         run: |
