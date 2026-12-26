@@ -1,31 +1,4 @@
-on:
-  workflow_dispatch:
-  push:
-    branches: [main]
-jobs:
-  build:
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
-        with:
-          node-version: 20
-      - uses: actions/setup-java@v4
-        with:
-          distribution: temurin
-          java-version: 17
-      - name: Project files
-        run: |
-          mkdir -p www
-          cp v4_index.html www/index.html
-          cp final_assets.js www/final_assets.js
-          cat > package.json <<'EOT'
-          {"name":"mee","version":"1.0.0","private":true,"dependencies":{"@capacitor/android":"^6.0.0","@capacitor/core":"^6.0.0","@capacitor/local-notifications":"^6.0.0"},"devDependencies":{"@capacitor/cli":"^6.0.0"}}
-          EOT
-          cat > capacitor.config.json <<'EOT'
-          {"appId":"com.mee.journal","appName":"Mee","webDir":"www","server":{"androidScheme":"https"}}
-          EOT
-      - name: Install
+on
         run: npm install
       - name: Add Android
         run: npx cap add android
