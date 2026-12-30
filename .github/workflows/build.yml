@@ -18,7 +18,7 @@ jobs:
       - name: Project files
         run: |
           mkdir -p www
-          cp v7_index.html www/index.html
+          cp v8_index.html www/index.html
           cp final_assets.js www/final_assets.js
           cat > package.json <<'EOT'
           {"name":"mee","version":"1.0.0","private":true,"dependencies":{"@capacitor/android":"^6.0.0","@capacitor/core":"^6.0.0","@capacitor/local-notifications":"^6.0.0"},"devDependencies":{"@capacitor/cli":"^6.0.0"}}
