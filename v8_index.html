@@ -1280,6 +1280,29 @@ function createAlarmFromChat(v) {
   renderAlarms();
 }
 function saarthiReply(raw) {
+  // Memory system
+  if (!S.memory) S.memory = { name: null, mood: null, notes: [] };
+  
+  const msg = raw.toLowerCase();
+  
+  // Name detect
+  if (msg.includes("mera naam") || msg.includes("my name is") || msg.includes("i am") || msg.includes("main")) {
+    const nameMatch = raw.match(/(?:mera naam|my name is|i am|main)\s+([a-zA-Z\u0900-\u097F]+)/i);
+    if (nameMatch) {
+      S.memory.name = nameMatch[1];
+      save();
+    }
+  }
+  
+  // Mood detect
+  if (msg.includes("udaas") || msg.includes("sad") || msg.includes("dukhi") || msg.includes("thak") || msg.includes("tired") || msg.includes("pareshan")) {
+    S.memory.mood = "low";
+    save();
+  }
+  if (msg.includes("khush") || msg.includes("happy") || msg.includes("achha") || msg.includes("good")) {
+    S.memory.mood = "good";
+    save();
+  }
   const hi = HINGLISH.test(raw); lastHi = hi;
   const L = (en, hin) => hi ? hin : en;
   const m = norm(raw);
